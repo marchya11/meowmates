@@ -12,12 +12,11 @@ return Application::configure(basePath: dirname(__DIR__))
     )
     ->withMiddleware(function (Middleware $middleware) {
         $middleware->alias([
-        'isAdmin'  => \App\Http\Middleware\IsAdmin::class,
-        'isMember' => \App\Http\Middleware\IsMember::class,
-    ]);
+            'isAdmin'  => \App\Http\Middleware\IsAdmin::class,
+            'isMember' => \App\Http\Middleware\IsMember::class,
+        ]);
 
-    // Tamu yang membuka halaman khusus login dikirim ke halaman utama
-    $middleware->redirectGuestsTo('/');
+        $middleware->redirectGuestsTo('/');
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
