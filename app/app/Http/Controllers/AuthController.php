@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class AuthController extends Controller
 {
-    // ===== LOGIN ADMIN =====
+    //login admin
     public function showLoginForm()
     {
         return view('auth.login');
@@ -17,6 +17,12 @@ class AuthController extends Controller
 
     public function login(Request $request)
     {
+        if (!$request->filled('email') || !$request->filled('password')) {
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', 'Email dan password harus diisi.');
+        }
+
         $credentials = $request->only('email', 'password');
         $user = User::where('email', $credentials['email'])->first();
 
@@ -33,10 +39,12 @@ class AuthController extends Controller
             }
         }
 
-        return back()->with('error', 'Login gagal. Periksa kembali email dan password.');
+        return back()
+            ->withInput($request->only('email'))
+            ->with('error', 'Login gagal. Periksa kembali email dan password.');
     }
 
-    // ===== DAFTAR MEMBER (dipanggil lewat AJAX, balasannya JSON) =====
+    //daftar member
     public function registerMember(Request $request)
     {
         $messages = [
@@ -68,9 +76,15 @@ class AuthController extends Controller
         return response()->json(['success' => 'Akun berhasil didaftarkan. Silakan masuk.']);
     }
 
-    // ===== LOGIN MEMBER =====
+    //login member
     public function loginMember(Request $request)
     {
+        if (!$request->filled('email') || !$request->filled('password')) {
+            return back()
+                ->withInput($request->only('email'))
+                ->with('error', 'Email dan password harus diisi.');
+        }
+
         $credentials = $request->only('email', 'password');
         $user = User::where('email', $credentials['email'])->first();
 
@@ -87,7 +101,9 @@ class AuthController extends Controller
             }
         }
 
-        return back()->with('error', 'Login gagal. Periksa kembali email dan password.');
+        return back()
+            ->withInput($request->only('email'))
+            ->with('error', 'Login gagal. Periksa kembali email dan password.');
     }
 
     public function logout(Request $request)
