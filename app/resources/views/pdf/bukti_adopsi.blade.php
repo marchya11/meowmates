@@ -14,15 +14,15 @@
         .kode { text-align: center; margin-bottom: 18px; color: #6B6B60; }
         .judul-bagian { background: #ECDFCC; padding: 6px 8px; }
         table.data { width: 100%; border-collapse: collapse; margin-bottom: 16px; }
-        table.data td { padding: 6px 8px; border-bottom: 1px solid #D5C6AC; vertical-align: top; }
+        table.data td { padding: 4px 8px; border-bottom: 1px solid #D5C6AC; vertical-align: top; }
         table.data td.label { width: 32%; color: #6B6B60; }
         .foto { border: 1px solid #D5C6AC; }
         ol { margin: 6px 0 16px 18px; padding: 0; }
         ol li { margin-bottom: 4px; }
-        table.ttd { width: 100%; margin-top: 30px; text-align: center; }
+        table.ttd { width: 100%; margin-top: 16px; text-align: center; }
         table.ttd td { width: 50%; }
-        .garis { margin-top: 70px; border-top: 1px solid #181C14; width: 70%; margin-left: 15%; padding-top: 4px; }
-        .kaki { margin-top: 24px; font-size: 10px; color: #6B6B60; text-align: center; }
+        .garis { margin-top: 50px; border-top: 1px solid #181C14; width: 70%; margin-left: 15%; padding-top: 4px; }
+        .kaki { margin-top: 12px; font-size: 10px; color: #6B6B60; text-align: center; }
     </style>
 </head>
 <body>
