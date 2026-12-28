@@ -14,19 +14,18 @@
         @if (session('success'))
             <div class="notif sukses">{{ session('success') }}</div>
         @endif
-                @if ($errors->any())
-            <div class="notif gagal">
-                @foreach ($errors->all() as $pesan)
-                    {{ $pesan }}<br>
-                @endforeach
-            </div>
-        @endifiv class="notif gagal">{{ session('error') }}</div>
+        @if (session('error'))
+            <div class="notif gagal">{{ session('error') }}</div>
         @endif
         @if (session('info'))
             <div class="notif info-notif">{{ session('info') }}</div>
         @endif
         @if ($errors->any())
-        <div class="notif gagal">{{ $errors->first() }}</div>
+            <div class="notif gagal">
+                @foreach ($errors->all() as $pesan)
+                    {{ $pesan }}<br>
+                @endforeach
+            </div>
         @endif
     </div>
 
@@ -35,7 +34,7 @@
     @include('member.layout.footer')
 
     <script>
-        const APP_URL = {!! json_encode(url('/')) !!};
+        const APP_URL = '';
 
         function bukaModal(id) { document.getElementById(id).classList.add('tampil'); }
         function tutupModal(id) { document.getElementById(id).classList.remove('tampil'); }

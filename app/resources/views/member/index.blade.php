@@ -4,7 +4,6 @@
 @section('content')
 <div class="wadah">
 
-
     <div class="hero">
         <div class="hero-teks">
             <h1>Temukan teman untuk pulang.</h1>
@@ -36,6 +35,9 @@
                     <h3>{{ $k->nama }}</h3>
                     <p>{{ $k->jenis_kelamin }} · {{ $k->usia }}</p>
                     <p>{{ $k->lokasi }}</p>
+                    @if ($k->dalamPemeriksaan())
+                        <span class="lencana kondisi-pemeriksaan">Dalam pemeriksaan</span>
+                    @endif
                     <a href="#" class="detail" onclick="detailKucing({{ $k->id }}); return false;">Lihat detail →</a>
                 </div>
             </div>
@@ -71,7 +73,6 @@
 
 </div>
 
-
 <div class="modal" id="modalDetail">
     <div class="modal-isi modal-lebar">
         <div class="modal-kepala">
@@ -92,7 +93,6 @@
         </div>
     </div>
 </div>
-
 
 <div class="modal" id="modalLogin">
     <div class="modal-isi">
@@ -122,7 +122,6 @@
         </p>
     </div>
 </div>
-
 
 <div class="modal" id="modalDaftar">
     <div class="modal-isi">
@@ -166,10 +165,9 @@
 <script>
     const SUDAH_LOGIN = {{ Auth::check() ? 'true' : 'false' }};
 
-    //tamu yang mau ajuin adopsi harus login dulu
     function ajukanAdopsi() {
         if (SUDAH_LOGIN) {
-            return true; // lanjut ke halaman form
+            return true;
         }
         tutupModal('modalDetail');
         const n = document.getElementById('notif-login');
@@ -179,7 +177,6 @@
         return false;
     }
 
-    //isi dan buka modal detail kucing
     function detailKucing(id) {
         fetch(APP_URL + '/detail-kucing/' + id)
             .then(res => res.json())
@@ -202,12 +199,22 @@
                 }
 
                 document.getElementById('d-ajukan').href = APP_URL + '/member/ajukan/' + k.id;
+
+                const tombolAjukan = document.getElementById('d-ajukan');
+                if (k.kondisi === 'pemeriksaan') {
+                    tombolAjukan.textContent = 'Sedang dalam pemeriksaan';
+                    tombolAjukan.classList.add('nonaktif');
+                    tombolAjukan.onclick = function () { return false; };
+                } else {
+                    tombolAjukan.textContent = 'Ajukan Adopsi';
+                    tombolAjukan.classList.remove('nonaktif');
+                    tombolAjukan.onclick = function () { return ajukanAdopsi(); };
+                }
                 bukaModal('modalDetail');
             })
             .catch(() => tampilNotif('Terjadi kesalahan pada server.', 'gagal'));
     }
 
-    //proses daftar
     document.getElementById('formDaftar').addEventListener('submit', function (e) {
         e.preventDefault();
         document.querySelectorAll('.salah').forEach(s => s.textContent = '');

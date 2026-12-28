@@ -19,6 +19,21 @@
     </div>
 </div>
 
+<div class="stat-grid">
+    <div class="stat">
+        <div class="angka">{{ $totalSerahTerima }}</div>
+        <div class="label">Menunggu serah terima</div>
+    </div>
+    <div class="stat">
+        <div class="angka">{{ $totalPemeriksaan }}</div>
+        <div class="label">Kucing dalam pemeriksaan</div>
+    </div>
+    <div class="stat">
+        <div class="angka">{{ $kabarBelumDibalas }}</div>
+        <div class="label">Kabar belum dibalas</div>
+    </div>
+</div>
+
 <h3>Kucing terbaru</h3>
 <table class="tabel">
     <thead>
@@ -45,7 +60,7 @@
                 <td>{{ $k->nama }}</td>
                 <td>{{ $k->jenis_kelamin }}</td>
                 <td>{{ $k->lokasi }}</td>
-                <td><span class="lencana">{{ ucfirst($k->status) }}</span></td>
+                <td><span class="lencana">{{ $k->label_status }}</span></td>
             </tr>
         @empty
             <tr><td colspan="6">Belum ada data kucing.</td></tr>

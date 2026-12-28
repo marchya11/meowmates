@@ -19,7 +19,9 @@ class KucingController extends Controller
             'kesehatan' => 'required|string|max:150',
             'karakter' => 'required|string|max:150',
             'cerita' => 'required|string',
-            'status' => 'required|in:siap,diadopsi',
+            'status' => 'required|in:siap,dipesan,diadopsi',
+            'kondisi' => 'required|in:sehat,pemeriksaan',
+            'catatan_pemeriksaan' => 'nullable|string|max:500',
             'foto' => 'nullable|image|mimes:jpeg,jpg,png|max:2048',
         ];
     }
@@ -34,7 +36,6 @@ class KucingController extends Controller
         ];
     }
 
-    //simpan foto ke public/img/kucing, kembaliin nama filenya
     private function simpanFoto($file)
     {
         $nama = uniqid() . '.' . $file->extension();
@@ -42,7 +43,6 @@ class KucingController extends Controller
         return $nama;
     }
 
-    //hapus foto dari folder
     private function hapusFoto($nama)
     {
         $path = public_path('img/kucing/' . $nama);
@@ -51,14 +51,12 @@ class KucingController extends Controller
         }
     }
 
-    //daftar
     public function index()
     {
         $kucing = Kucing::latest()->get();
         return view('admin.kucing.index', compact('kucing'));
     }
 
-    //tambah
     public function create()
     {
         $kucing = new Kucing();
@@ -79,13 +77,11 @@ class KucingController extends Controller
             ->with('success', 'Kucing berhasil ditambahkan.');
     }
 
-    //detail
     public function show(Kucing $kucing)
     {
         return view('admin.kucing.show', compact('kucing'));
     }
 
-    //ubah
     public function edit(Kucing $kucing)
     {
         return view('admin.kucing.edit', compact('kucing'));
@@ -95,7 +91,6 @@ class KucingController extends Controller
     {
         $data = $request->validate($this->aturan(), $this->pesan());
 
-        // Jika ada foto baru: hapus foto lama, simpan yang baru
         if ($request->hasFile('foto')) {
             $this->hapusFoto($kucing->foto);
             $data['foto'] = $this->simpanFoto($request->file('foto'));
@@ -107,7 +102,6 @@ class KucingController extends Controller
             ->with('success', 'Data kucing berhasil diperbarui.');
     }
 
-    //hapus
     public function destroy(Kucing $kucing)
     {
         $this->hapusFoto($kucing->foto);

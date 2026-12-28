@@ -35,7 +35,6 @@
     <h2>BUKTI PERSETUJUAN ADOPSI</h2>
     <div class="kode">Kode pengajuan: <b>{{ $pengajuan->kode }}</b></div>
 
-    {{-- Data kucing --}}
     <div class="judul-bagian">Data Kucing</div>
     <table class="data">
         <tr>
@@ -61,7 +60,6 @@
         </tr>
     </table>
 
-    {{-- Data pemohon --}}
     <div class="judul-bagian">Data Pemohon</div>
     <table class="data">
         <tr><td class="label">Nama</td><td>{{ $pengajuan->user->nama }}</td></tr>
@@ -70,13 +68,15 @@
         <tr><td class="label">Alamat</td><td>{{ $pengajuan->alamat }}</td></tr>
         <tr><td class="label">Tempat tinggal</td><td>{{ $pengajuan->jenis_tempat }}</td></tr>
         <tr><td class="label">Tanggal pengajuan</td><td>{{ $pengajuan->created_at->format('d-m-Y') }}</td></tr>
-        <tr><td class="label">Tanggal disetujui</td><td>{{ $pengajuan->updated_at->format('d-m-Y') }}</td></tr>
+        @if ($pengajuan->tanggal_serah_terima)
+            <tr><td class="label">Jadwal serah terima</td><td><b>{{ $pengajuan->tanggal_serah_terima->format('d-m-Y') }}</b></td></tr>
+        @endif
+        <tr><td class="label">Status</td><td>{{ $pengajuan->label_status }}</td></tr>
         @if ($pengajuan->catatan_admin)
             <tr><td class="label">Catatan admin</td><td>{{ $pengajuan->catatan_admin }}</td></tr>
         @endif
     </table>
 
-    {{-- Ketentuan --}}
     <div class="judul-bagian">Ketentuan</div>
     <ol>
         <li>Bukti ini dibawa bersama identitas diri asli saat serah terima kucing.</li>
@@ -84,7 +84,6 @@
         <li>Pemohon bersedia diverifikasi dan mengirim kabar berkala tentang kondisi kucing.</li>
     </ol>
 
-    {{-- Tanda tangan --}}
     <table class="ttd">
         <tr>
             <td>Pemohon<div class="garis">{{ $pengajuan->user->nama }}</div></td>

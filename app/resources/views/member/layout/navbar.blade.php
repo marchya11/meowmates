@@ -15,6 +15,13 @@
                     <span class="lencana">{{ $aktif }}</span>
                 @endif
             </a>
+            @php $notifBaru = Auth::user()->notifikasiBelumDibaca(); @endphp
+            <a href="{{ route('member.notifikasi.index') }}">
+                Notifikasi
+                @if ($notifBaru > 0)
+                    <span class="lencana">{{ $notifBaru }}</span>
+                @endif
+            </a>
             <div class="dropdown">
                 <a href="#">
                     <b>{{ Auth::user()->nama }}</b>

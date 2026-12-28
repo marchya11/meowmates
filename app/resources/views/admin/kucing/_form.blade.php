@@ -38,13 +38,24 @@
             <label for="status">Status</label>
             <select id="status" name="status" required>
                 <option value="siap" {{ old('status', $kucing->status ?: 'siap') == 'siap' ? 'selected' : '' }}>Siap diadopsi</option>
+                <option value="dipesan" {{ old('status', $kucing->status) == 'dipesan' ? 'selected' : '' }}>Dipesan (menunggu serah terima)</option>
                 <option value="diadopsi" {{ old('status', $kucing->status) == 'diadopsi' ? 'selected' : '' }}>Sudah diadopsi</option>
+            </select>
+        </div>
+        <div>
+            <label for="kondisi">Kondisi</label>
+            <select id="kondisi" name="kondisi" required>
+                <option value="sehat" {{ old('kondisi', $kucing->kondisi ?: 'sehat') == 'sehat' ? 'selected' : '' }}>Sehat</option>
+                <option value="pemeriksaan" {{ old('kondisi', $kucing->kondisi) == 'pemeriksaan' ? 'selected' : '' }}>Dalam pemeriksaan</option>
             </select>
         </div>
     </div>
 
     <label for="kesehatan">Kondisi kesehatan</label>
     <input type="text" id="kesehatan" name="kesehatan" placeholder="contoh: Sehat, sudah vaksin" value="{{ old('kesehatan', $kucing->kesehatan) }}" required>
+
+    <label for="catatan_pemeriksaan">Catatan pemeriksaan (isi jika kucing sedang diperiksa, misalnya sakit)</label>
+    <input type="text" id="catatan_pemeriksaan" name="catatan_pemeriksaan" placeholder="contoh: Flu, sedang dirawat di klinik" value="{{ old('catatan_pemeriksaan', $kucing->catatan_pemeriksaan) }}">
 
     <label for="karakter">Karakter</label>
     <input type="text" id="karakter" name="karakter" placeholder="contoh: Aktif dan manja" value="{{ old('karakter', $kucing->karakter) }}" required>
@@ -60,7 +71,6 @@
 
 @push('scripts')
 <script>
-    // Pratinjau foto yang baru dipilih
     document.getElementById('foto').addEventListener('change', function () {
         const file = this.files[0];
         if (file) {

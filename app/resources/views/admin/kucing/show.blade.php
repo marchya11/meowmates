@@ -20,7 +20,11 @@
             <div class="detail-baris"><span>Lokasi penyelamatan</span><b>{{ $kucing->lokasi }}</b></div>
             <div class="detail-baris"><span>Kondisi kesehatan</span><b>{{ $kucing->kesehatan }}</b></div>
             <div class="detail-baris"><span>Karakter</span><b>{{ $kucing->karakter }}</b></div>
-            <div class="detail-baris"><span>Status</span><b>{{ ucfirst($kucing->status) }}</b></div>
+            <div class="detail-baris"><span>Status</span><b>{{ $kucing->label_status }}</b></div>
+            <div class="detail-baris"><span>Kondisi</span><b>{{ $kucing->label_kondisi }}</b></div>
+            @if ($kucing->catatan_pemeriksaan)
+                <div class="detail-baris"><span>Catatan pemeriksaan</span><b>{{ $kucing->catatan_pemeriksaan }}</b></div>
+            @endif
         </div>
     </div>
 

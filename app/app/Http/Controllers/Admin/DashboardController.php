@@ -3,7 +3,9 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Models\KabarKucing;
 use App\Models\Kucing;
+use App\Models\Pengajuan;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -12,7 +14,6 @@ use Illuminate\Support\Facades\Storage;
 
 class DashboardController extends Controller
 {
-    //dashboard
     public function index()
     {
         $totalSiap = Kucing::where('status', 'siap')->count();
@@ -20,12 +21,16 @@ class DashboardController extends Controller
         $totalAdopter = User::where('role_id', 2)->count();
         $kucingTerbaru = Kucing::latest()->take(5)->get();
 
+        $totalPemeriksaan = Kucing::where('kondisi', 'pemeriksaan')->count();
+        $totalSerahTerima = Pengajuan::where('status', 'serah_terima')->count();
+        $kabarBelumDibalas = KabarKucing::whereNull('balasan_admin')->count();
+
         return view('admin.dashboard', compact(
-            'totalSiap', 'totalDiadopsi', 'totalAdopter', 'kucingTerbaru'
+            'totalSiap', 'totalDiadopsi', 'totalAdopter', 'kucingTerbaru',
+            'totalPemeriksaan', 'totalSerahTerima', 'kabarBelumDibalas'
         ));
     }
 
-    //profil
     public function tampilProfil()
     {
         return view('admin.profil');
@@ -48,7 +53,6 @@ class DashboardController extends Controller
 
         $data = $request->only(['nama', 'alamat', 'no_hp']);
 
-        //kalo ada foto baru: hapus foto lama (kecuali default), simpan yang baru
         if ($request->hasFile('image')) {
             $fotoLama = Auth::user()->image;
             if ($fotoLama && $fotoLama != 'profil-pic/default.jpg') {
@@ -62,7 +66,6 @@ class DashboardController extends Controller
         return redirect()->route('admin.profil')->with('success', 'Profilmu berhasil diperbarui.');
     }
 
-    //ganti pw
     public function tampilGantiPassword()
     {
         return view('admin.ganti_password');
@@ -84,7 +87,6 @@ class DashboardController extends Controller
             'konfirmasi_password' => 'required|same:password_baru',
         ], $messages);
 
-        // Cek password lama
         if (!Hash::check($request->password_saat_ini, Auth::user()->password)) {
             return back()->with('error', 'Gagal, password saat ini salah.');
         }

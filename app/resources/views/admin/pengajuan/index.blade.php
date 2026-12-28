@@ -11,6 +11,8 @@
             'menunggu' => 'Menunggu',
             'ditinjau' => 'Ditinjau',
             'disetujui' => 'Disetujui',
+            'serah_terima' => 'Menunggu serah terima',
+            'selesai' => 'Selesai',
             'ditolak' => 'Ditolak',
             'dibatalkan' => 'Dibatalkan',
         ];
@@ -71,10 +73,14 @@
                             {{ $p->kucing->nama ?? '-' }}
                         </td>
                         <td>{{ $p->created_at->format('d-m-Y') }}</td>
-                        <td><span class="lencana status-{{ $p->status }}">{{ ucfirst($p->status) }}</span></td>
+                        <td><span class="lencana status-{{ $p->status }}">{{ $p->label_status }}</span>
+                            @if ($p->adaPermintaanBatal())
+                                <span class="lencana kondisi-pemeriksaan">Minta batal</span>
+                            @endif
+                        </td>
                         <td>
                             <a href="{{ route('admin.pengajuan.show', $p->id) }}" class="btn-kecil">Detail</a>
-                            @if ($p->status == 'disetujui')
+                            @if ($p->bolehCetakBukti())
                                 <a href="{{ route('admin.pengajuan.bukti', $p->id) }}" target="_blank" class="btn-kecil">Cetak Bukti</a>
                             @endif
                         </td>

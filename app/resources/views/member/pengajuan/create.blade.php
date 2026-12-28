@@ -59,7 +59,7 @@
                 <input type="checkbox" id="setuju" name="setuju" value="1" {{ old('setuju') ? 'checked' : '' }}>
                 <label for="setuju">
                     Saya telah membaca dan menyetujui
-                    <a href="{{ route('member.index') }}#persyaratan" target="_blank">persyaratan adopsi</a>.
+                    <a href="#" onclick="bukaModal('modalSyarat'); return false;">persyaratan adopsi</a>.
                 </label>
             </div>
 
@@ -70,11 +70,43 @@
         </form>
     </div>
 </div>
+
+<div class="modal" id="modalSyarat">
+    <div class="modal-isi modal-lebar">
+        <div class="modal-kepala">
+            <h3>Persyaratan adopsi</h3>
+            <button type="button" class="tutup" onclick="tutupModal('modalSyarat')">&times;</button>
+        </div>
+
+        <p>Pastikan kamu siap merawat dan memberi mereka rumah untuk selamanya.</p>
+
+        <div class="syarat"><b>01</b><span>Berusia 21+ tahun dan memiliki identitas diri.</span></div>
+        <div class="syarat"><b>02</b><span>Mendapat persetujuan seluruh penghuni rumah.</span></div>
+        <div class="syarat"><b>03</b><span>Menyiapkan rumah aman, makanan, dan perawatan medis.</span></div>
+        <div class="syarat"><b>04</b><span>Menyertakan foto kondisi rumah tempat kucing akan tinggal.</span></div>
+        <div class="syarat"><b>05</b><span>Tidak menjual, menelantarkan, atau memindahtangankan kucing.</span></div>
+        <div class="syarat"><b>06</b><span>Bersedia diverifikasi dan mengirim kabar berkala.</span></div>
+
+        <div class="modal-kaki">
+            <span></span>
+            <button type="button" class="tombol" onclick="tutupModal('modalSyarat')">Saya mengerti</button>
+        </div>
+    </div>
+</div>
+
 @endsection
 
 @push('scripts')
 <script>
     // Tampilkan pratinjau foto rumah yang baru dipilih
+        const modalSyarat = document.getElementById('modalSyarat');
+    modalSyarat.addEventListener('click', function (e) {
+        if (e.target === modalSyarat) tutupModal('modalSyarat');
+    });
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') tutupModal('modalSyarat');
+    });
+    
     document.getElementById('foto_rumah').addEventListener('change', function () {
         const file = this.files[0];
         const img = document.getElementById('preview-rumah');

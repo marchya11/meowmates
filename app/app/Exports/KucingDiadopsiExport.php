@@ -26,7 +26,7 @@ class KucingDiadopsiExport implements FromCollection, WithHeadings, WithMapping
     {
         $pengajuan = Pengajuan::with('user')
             ->where('id_kucing', $kucing->id)
-            ->where('status', 'disetujui')
+            ->where('status', 'selesai')
             ->first();
 
         return [

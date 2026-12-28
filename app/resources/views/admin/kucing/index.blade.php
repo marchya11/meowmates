@@ -35,7 +35,12 @@
                 <td>{{ $k->jenis_kelamin }}</td>
                 <td>{{ $k->usia }}</td>
                 <td>{{ $k->lokasi }}</td>
-                <td><span class="lencana">{{ ucfirst($k->status) }}</span></td>
+                <td>
+                    <span class="lencana">{{ $k->label_status }}</span>
+                    @if ($k->dalamPemeriksaan())
+                        <span class="lencana kondisi-pemeriksaan">Dalam pemeriksaan</span>
+                    @endif
+                </td>
                 <td>
                     <a href="{{ route('admin.master.kucing.show', $k->id) }}" class="btn-kecil">Detail</a>
                     <a href="{{ route('admin.master.kucing.edit', $k->id) }}" class="btn-kecil">Edit</a>

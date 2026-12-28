@@ -4,6 +4,7 @@ namespace App\Http\Controllers\Member;
 
 use App\Http\Controllers\Controller;
 use App\Models\Kucing;
+use App\Models\Notifikasi;
 use App\Models\Pengajuan;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -11,14 +12,16 @@ use Barryvdh\DomPDF\Facade\Pdf;
 
 class PengajuanController extends Controller
 {
-    // Status yang dianggap "masih berjalan"
-    private $statusAktif = ['menunggu', 'ditinjau', 'disetujui'];
+    private $statusAktif = ['menunggu', 'ditinjau', 'disetujui', 'serah_terima'];
 
-    // Mengembalikan pesan kesalahan, atau null kalau boleh mengajukan
     private function cekBolehAjukan(Kucing $kucing)
     {
         if ($kucing->status != 'siap') {
             return 'Kucing ini sudah tidak tersedia untuk diadopsi.';
+        }
+
+        if ($kucing->dalamPemeriksaan()) {
+            return 'Kucing ini sedang dalam pemeriksaan, belum bisa diadopsi. Silakan cek lagi nanti.';
         }
 
         $sudahMengajukan = Pengajuan::where('id_user', Auth::id())
@@ -39,7 +42,6 @@ class PengajuanController extends Controller
         return null;
     }
 
-    // ===== FORM PENGAJUAN =====
     public function create(Kucing $kucing)
     {
         $error = $this->cekBolehAjukan($kucing);
@@ -50,7 +52,6 @@ class PengajuanController extends Controller
         return view('member.pengajuan.create', compact('kucing'));
     }
 
-    // ===== SIMPAN PENGAJUAN =====
     public function store(Request $request)
     {
         $messages = [
@@ -82,25 +83,22 @@ class PengajuanController extends Controller
 
         $kucing = Kucing::findOrFail($request->id_kucing);
 
-        // Cek ulang aturan (jaga-jaga kalau form dikirim langsung)
         $error = $this->cekBolehAjukan($kucing);
         if ($error) {
             return redirect()->route('member.index')->with('error', $error);
         }
 
-        // Simpan foto kondisi rumah ke public/img/rumah
         $file = $request->file('foto_rumah');
         $namaFoto = uniqid() . '.' . $file->extension();
         $file->move(public_path('img/rumah'), $namaFoto);
 
-        // Buat kode pengajuan: AD + yymmdd + nomor urut, contoh AD261127001
         $urut = Pengajuan::whereDate('created_at', today())->count() + 1;
         do {
             $kode = 'AD' . now()->format('ymd') . str_pad($urut, 3, '0', STR_PAD_LEFT);
             $urut++;
         } while (Pengajuan::where('kode', $kode)->exists());
 
-        Pengajuan::create([
+        $pengajuanBaru = Pengajuan::create([
             'kode' => $kode,
             'id_user' => Auth::id(),
             'id_kucing' => $kucing->id,
@@ -113,11 +111,16 @@ class PengajuanController extends Controller
             'status' => 'menunggu',
         ]);
 
+        Notifikasi::kirimKeAdmin(
+            'Pengajuan adopsi baru',
+            Auth::user()->nama . ' mengajukan adopsi ' . $kucing->nama . ' (' . $kode . ').',
+            route('admin.pengajuan.show', $pengajuanBaru->id)
+        );
+
         return redirect()->route('member.pengajuan.index')
             ->with('success', 'Pengajuan berhasil dikirim. Kode pengajuanmu: ' . $kode);
     }
 
-    // ===== DAFTAR PENGAJUAN SAYA =====
     public function index()
     {
         $pengajuan = Pengajuan::with('kucing')
@@ -128,16 +131,15 @@ class PengajuanController extends Controller
         return view('member.pengajuan.index', compact('pengajuan'));
     }
 
-    // ===== DETAIL PENGAJUAN =====
     public function show(Pengajuan $pengajuan)
     {
-        // Member hanya boleh melihat pengajuan miliknya sendiri
         abort_if($pengajuan->id_user != Auth::id(), 403);
+
+        $pengajuan->load(['kucing', 'kabar']);
 
         return view('member.pengajuan.show', compact('pengajuan'));
     }
 
-    // ===== BATALKAN PENGAJUAN =====
     public function batal(Pengajuan $pengajuan)
     {
         abort_if($pengajuan->id_user != Auth::id(), 403);
@@ -152,13 +154,47 @@ class PengajuanController extends Controller
             ->with('success', 'Pengajuan ' . $pengajuan->kode . ' berhasil dibatalkan.');
     }
 
-        // ===== CETAK BUKTI ADOPSI (PDF) =====
+    public function mintaBatal(Request $request, Pengajuan $pengajuan)
+    {
+        abort_if($pengajuan->id_user != Auth::id(), 403);
+
+        if (!$pengajuan->bisaDibatalkanSetelahDisetujui()) {
+            return back()->with('error', 'Permintaan pembatalan hanya untuk adopsi yang sudah disetujui.');
+        }
+
+        if ($pengajuan->adaPermintaanBatal()) {
+            return back()->with('error', 'Permintaan pembatalanmu sudah dikirim dan sedang menunggu admin.');
+        }
+
+        $request->validate([
+            'alasan_batal' => 'required|string|min:10|max:1000',
+        ], [
+            'alasan_batal.required' => 'Alasan pembatalan harus diisi.',
+            'alasan_batal.min' => 'Alasan pembatalan minimal 10 karakter.',
+        ]);
+
+        $pengajuan->update([
+            'alasan_batal' => $request->alasan_batal,
+            'batal_oleh' => 'adopter',
+            'batal_diminta_at' => now(),
+        ]);
+
+        Notifikasi::kirimKeAdmin(
+            'Permintaan pembatalan adopsi',
+            Auth::user()->nama . ' meminta membatalkan adopsi ' . ($pengajuan->kucing->nama ?? '') . ' (' . $pengajuan->kode . ').',
+            route('admin.pengajuan.show', $pengajuan->id)
+        );
+
+        return redirect()->route('member.pengajuan.show', $pengajuan->id)
+            ->with('success', 'Permintaan pembatalan dikirim. Admin akan memeriksanya.');
+    }
+
     public function bukti(Pengajuan $pengajuan)
     {
         abort_if($pengajuan->id_user != Auth::id(), 403);
 
-        if ($pengajuan->status != 'disetujui') {
-            return back()->with('error', 'Bukti hanya tersedia untuk pengajuan yang sudah disetujui.');
+        if (!$pengajuan->bolehCetakBukti()) {
+            return back()->with('error', 'Bukti adopsi tersedia setelah status menunggu serah terima.');
         }
 
         $pengajuan->load(['kucing', 'user']);
